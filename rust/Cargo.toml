@@ -1,0 +1,21 @@
+[workspace]
+members = ["crates/qview-core", "crates/qview-desktop"]
+resolver = "2"
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.92"
+license = "GPL-3.0-only"
+publish = false
+
+[workspace.dependencies]
+image = { version = "=0.25.10", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "tiff", "webp"] }
+eframe = { version = "=0.33.3", default-features = false, features = ["accesskit", "default_fonts", "glow", "persistence", "wayland", "x11"] }
+rfd = "=0.18.0"
+serde = { version = "1", features = ["derive"] }
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+strip = true

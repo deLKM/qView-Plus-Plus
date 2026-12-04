@@ -1,0 +1,12 @@
+qView++ is a Rust implementation derived from the design and behavior of qView.
+
+Original qView project: https://github.com/jurplel/qView
+Source checkout used for migration: https://github.com/deLKM/qView
+qView++ project: https://github.com/Lil-Lock/qView-Plus-Plus
+
+The application icon in assets/qview.ico is retained from qView.
+The original qView contributors retain their respective rights.
+This repository retains the GNU General Public License version 3 in LICENSE.
+
+Rust dependencies carry their respective licenses. Windows distribution archives
+include THIRD-PARTY-NOTICES.txt generated from the locked Cargo dependency graph.

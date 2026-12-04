@@ -1,0 +1,6 @@
+metric=qview-core request-to-decoded-result; renderer and GPU upload excluded; release build
+scan_24,samples=7,median_ms=2.741200,p95_ms=4.124200
+warm_navigation_24,samples=40,median_ms=2.494200,p95_ms=3.510600
+scan_10000,samples=7,median_ms=394.345400,p95_ms=427.804300
+warm_navigation_10000,samples=40,median_ms=442.561200,p95_ms=489.340300
+decode_jpeg_24mp,samples=7,median_ms=186.941200,p95_ms=201.633500
