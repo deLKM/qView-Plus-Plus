@@ -1,6 +1,6 @@
 # qView++ Rust 工作区
 
-`qview-core` 提供与 GUI 无关的图片和目录逻辑，`qview-desktop` 提供原生桌面窗口。当前版本为 0.2.0，可执行文件名为 `qview-plus-plus`。
+`qview-core` 提供与 GUI 无关的图片和目录逻辑，`qview-desktop` 提供桌面窗口。当前版本为 0.3.0，可执行文件名为 `qview-plus-plus`。Windows 默认使用原生 Win32/GDI，其他桌面平台使用 egui。
 
 ## 构建
 
@@ -45,7 +45,7 @@ Windows 输出为 `target/release/qview-plus-plus.exe`，使用 GUI 子系统启
 
 PNG、JPEG、BMP、TIFF 首页、ICO，以及 GIF、WebP 首帧。支持内容识别、EXIF 方向、自然排序、后台加载、缓存、显示变换、最近文件和设置持久化。
 
-动画、ICC 显示器色彩管理、SVG、多窗口、文件操作、剪贴板和 URL 下载尚未实现。文件限制为 256 MiB、3200 万像素，以及 GPU 单纹理边长。
+动画、ICC 显示器色彩管理、SVG、多窗口、文件操作、剪贴板和 URL 下载尚未实现。文件限制为 256 MiB、3200 万像素。Windows 原生后端最大边长为 32768 像素，不创建 GPU 纹理；egui 后端另受设备纹理边长限制。
 
 ## 验证记录
 
@@ -55,6 +55,9 @@ Windows 0.2.0 已验证 GUI 子系统标志、图标与版本资源、安装和�
 
 性能环境、样本组成及原始记录见 [性能报告](../docs/RUST_PERFORMANCE.md)。
 
+0.3.0 的启动对照、18 项自动测试和原生界面验证见 [原生启动优化](../docs/NATIVE_STARTUP.md)。
+
 ## 许可证
+
 
 沿用仓库 [GPL v3](../LICENSE)，来源见 [NOTICE](../NOTICE)。Windows 发布包附带锁定依赖的第三方声明。

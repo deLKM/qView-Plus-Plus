@@ -1,0 +1,147 @@
+{
+  "metric": "process-to-input-idle; native paint + GdiFlush + DwmFlush checkpoint separately",
+  "samples_per_program": 7,
+  "summary_ms": {
+    "qt-original": 140.12739999452606,
+    "rust-native": 61.972199997399,
+    "rust-previous": 222.13589999591932,
+    "native_first_image_checkpoint_ms": 46.2049
+  },
+  "input_idle_samples": [
+    {
+      "program": "qt-original",
+      "run": 0,
+      "input_idle_ms": 140.12739999452606
+    },
+    {
+      "program": "rust-native",
+      "run": 0,
+      "input_idle_ms": 71.34000002406538
+    },
+    {
+      "program": "rust-previous",
+      "run": 0,
+      "input_idle_ms": 346.56610002275556
+    },
+    {
+      "program": "qt-original",
+      "run": 1,
+      "input_idle_ms": 132.6264000381343
+    },
+    {
+      "program": "rust-native",
+      "run": 1,
+      "input_idle_ms": 61.972199997399
+    },
+    {
+      "program": "rust-previous",
+      "run": 1,
+      "input_idle_ms": 221.7843999969773
+    },
+    {
+      "program": "qt-original",
+      "run": 2,
+      "input_idle_ms": 136.5685000200756
+    },
+    {
+      "program": "rust-native",
+      "run": 2,
+      "input_idle_ms": 59.31209999835119
+    },
+    {
+      "program": "rust-previous",
+      "run": 2,
+      "input_idle_ms": 216.19060001103207
+    },
+    {
+      "program": "qt-original",
+      "run": 3,
+      "input_idle_ms": 141.43020001938567
+    },
+    {
+      "program": "rust-native",
+      "run": 3,
+      "input_idle_ms": 63.53900005342439
+    },
+    {
+      "program": "rust-previous",
+      "run": 3,
+      "input_idle_ms": 233.33229997660965
+    },
+    {
+      "program": "qt-original",
+      "run": 4,
+      "input_idle_ms": 149.95149994501844
+    },
+    {
+      "program": "rust-native",
+      "run": 4,
+      "input_idle_ms": 61.12910003867
+    },
+    {
+      "program": "rust-previous",
+      "run": 4,
+      "input_idle_ms": 222.56289998767897
+    },
+    {
+      "program": "qt-original",
+      "run": 5,
+      "input_idle_ms": 138.26229999540374
+    },
+    {
+      "program": "rust-native",
+      "run": 5,
+      "input_idle_ms": 60.671200044453144
+    },
+    {
+      "program": "rust-previous",
+      "run": 5,
+      "input_idle_ms": 220.06869997130707
+    },
+    {
+      "program": "qt-original",
+      "run": 6,
+      "input_idle_ms": 140.53079998120666
+    },
+    {
+      "program": "rust-native",
+      "run": 6,
+      "input_idle_ms": 64.78319998132065
+    },
+    {
+      "program": "rust-previous",
+      "run": 6,
+      "input_idle_ms": 222.13589999591932
+    }
+  ],
+  "native_first_image_samples": [
+    {
+      "first_image_present_ms": 47.042,
+      "renderer": "win32-gdi"
+    },
+    {
+      "first_image_present_ms": 46.2049,
+      "renderer": "win32-gdi"
+    },
+    {
+      "first_image_present_ms": 44.4463,
+      "renderer": "win32-gdi"
+    },
+    {
+      "first_image_present_ms": 45.7634,
+      "renderer": "win32-gdi"
+    },
+    {
+      "first_image_present_ms": 45.9778,
+      "renderer": "win32-gdi"
+    },
+    {
+      "first_image_present_ms": 50.489,
+      "renderer": "win32-gdi"
+    },
+    {
+      "first_image_present_ms": 46.6135,
+      "renderer": "win32-gdi"
+    }
+  ]
+}

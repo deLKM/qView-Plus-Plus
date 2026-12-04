@@ -2,7 +2,7 @@
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/deLKM/qView-Plus-Plus/releases) 下载 `qView-Plus-Plus-0.2.0-windows-x64-setup.exe` 并运行。安装程序按当前用户安装，无需管理员权限。
+运行本地 `artifacts/qView-Plus-Plus-0.3.0-windows-x64-setup.exe` 可安装本次原生绘制优化版。在线版本见 [GitHub Releases](https://github.com/deLKM/qView-Plus-Plus/releases)，请核对版本标签。安装程序按当前用户安装，无需管理员权限。
 
 默认位置为 `%LOCALAPPDATA%\Programs\qViewPlusPlus`。安装后可从开始菜单打开 qView++，也可以在“设置 → 应用 → 已安装的应用”中查找和卸载。升级时运行新版安装包即可。
 
@@ -31,6 +31,8 @@ Windows 版本使用 GUI 子系统，双击程序、开始菜单启动和双击�
 程序设置和最近文件保留在当前用户的应用数据目录中。卸载后如原默认图片应用未自动恢复，可在 Windows 默认应用设置中重新选择。
 
 ## 从源码打包
+
+0.3.0 原生界面将设置存入 `%APPDATA%\qView++\native-settings.json`。首次运行会读取旧 egui 配置中的最近文件、循环及平滑缩放选项，旧配置文件保留。
 
 需要 Rust 1.92 或以上、匹配的 Windows 编译工具链、Python 3，以及 Inno Setup 6 或 7。
 

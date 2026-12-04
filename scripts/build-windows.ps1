@@ -16,8 +16,10 @@ try {
     }
     $metadata = & cargo @cargoArguments metadata --locked --format-version 1
     if ($LASTEXITCODE -ne 0) { throw 'Cargo metadata failed' }
-    $workspace = ($metadata | ConvertFrom-Json).packages | Where-Object name -EQ 'qview-desktop'
+    $metadataObject = $metadata | ConvertFrom-Json
+    $workspace = $metadataObject.packages | Where-Object name -EQ 'qview-desktop'
     $version = $workspace.version
+    $binaryPath = Join-Path $metadataObject.target_directory 'release/qview-plus-plus.exe'
     $artifacts = Join-Path $repoRoot 'artifacts'
     New-Item -ItemType Directory -Path $artifacts -Force | Out-Null
     $metadata | & python (Join-Path $repoRoot 'scripts/third-party-notices.py') (Join-Path $artifacts 'THIRD-PARTY-NOTICES.txt')
@@ -36,11 +38,11 @@ try {
         if (-not $IsccPath) { $IsccPath = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source }
     }
     if (-not $IsccPath) { throw 'Install Inno Setup 6 or 7, or pass -IsccPath.' }
-    & $IsccPath "/DAppVersion=$version" (Join-Path $repoRoot 'packaging/windows/qview-plus-plus.iss')
+    & $IsccPath "/DAppVersion=$version" "/DAppBinary=$binaryPath" (Join-Path $repoRoot 'packaging/windows/qview-plus-plus.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
     $portable = Join-Path $artifacts "qView-Plus-Plus-$version-windows-x64-portable.zip"
     Compress-Archive -Path @(
-        (Join-Path $repoRoot 'rust/target/release/qview-plus-plus.exe'),
+        $binaryPath,
         (Join-Path $repoRoot 'assets/qview.ico'),
         (Join-Path $repoRoot 'LICENSE'),
         (Join-Path $repoRoot 'NOTICE'),

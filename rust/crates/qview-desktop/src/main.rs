@@ -1,6 +1,11 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
 
+#[cfg(any(not(windows), feature = "egui-backend"))]
 mod app;
+#[cfg(windows)]
+mod bitmap;
+#[cfg(windows)]
+mod native;
 mod platform;
 
 use std::{env, path::PathBuf, process::ExitCode};
@@ -69,30 +74,41 @@ fn run() -> Result<(), String> {
     {
         return Err("Unknown option; use --help".into());
     }
-    let icon = image::load_from_memory(include_bytes!("../../../../assets/qview.ico"))
-        .map_err(|error| format!("Cannot load application icon: {error}"))?
-        .into_rgba8();
-    let options = eframe::NativeOptions {
-        viewport: eframe::egui::ViewportBuilder::default()
-            .with_inner_size([1000.0, 720.0])
-            .with_min_inner_size([480.0, 320.0])
-            .with_icon(eframe::egui::IconData {
-                width: icon.width(),
-                height: icon.height(),
-                rgba: icon.into_raw(),
+    #[cfg(windows)]
+    if std::env::var_os("QVIEW_RENDERER").as_deref() != Some(std::ffi::OsStr::new("egui")) {
+        return native::run(first.map(PathBuf::from));
+    }
+    #[cfg(all(windows, not(feature = "egui-backend")))]
+    return Err("The optional egui backend was not built. Use the native renderer or build with --features egui-backend.".into());
+
+    #[cfg(any(not(windows), feature = "egui-backend"))]
+    {
+        let icon = image::load_from_memory(include_bytes!("../../../../assets/qview.ico"))
+            .map_err(|error| format!("Cannot load application icon: {error}"))?
+            .into_rgba8();
+        let options = eframe::NativeOptions {
+            viewport: eframe::egui::ViewportBuilder::default()
+                .with_inner_size([1000.0, 720.0])
+                .with_min_inner_size([480.0, 320.0])
+                .with_icon(eframe::egui::IconData {
+                    width: icon.width(),
+                    height: icon.height(),
+                    rgba: icon.into_raw(),
+                }),
+            ..Default::default()
+        };
+        eframe::run_native(
+            "qView++",
+            options,
+            Box::new(move |cc| {
+                app::Viewer::new(cc, first.map(PathBuf::from))
+                    .map(|app| Box::new(app) as Box<dyn eframe::App>)
+                    .map_err(|e| {
+                        Box::new(std::io::Error::other(e))
+                            as Box<dyn std::error::Error + Send + Sync>
+                    })
             }),
-        ..Default::default()
-    };
-    eframe::run_native(
-        "qView++",
-        options,
-        Box::new(move |cc| {
-            app::Viewer::new(cc, first.map(PathBuf::from))
-                .map(|app| Box::new(app) as Box<dyn eframe::App>)
-                .map_err(|e| {
-                    Box::new(std::io::Error::other(e)) as Box<dyn std::error::Error + Send + Sync>
-                })
-        }),
-    )
-    .map_err(|e| e.to_string())
+        )
+        .map_err(|e| e.to_string())
+    }
 }

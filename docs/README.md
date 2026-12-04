@@ -11,6 +11,8 @@
 | [后续开发计划](RUST_REWRITE_PLAN.md) | 动画、文件操作、色彩和跨平台路线 |
 | [Rust 工作区](../rust/README.md) | 快捷键及验证记录 |
 | [0.2.0 发布记录](RELEASE_0.2.0.md) | Windows 安装卸载和发布验证 |
+| [双击启动分析](STARTUP_ANALYSIS.md) | 与原版的启动对照、首帧分段与十倍优化判断 |
+| [原生启动优化](NATIVE_STARTUP.md) | 0.3.0 Windows 绘制路径、实现方法和新对照 |
 
 ## 源码阅读顺序
 

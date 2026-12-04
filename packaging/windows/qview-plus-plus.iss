@@ -1,9 +1,12 @@
 #ifndef AppVersion
-  #define AppVersion "0.2.0"
+  #define AppVersion "0.3.0"
 #endif
 #define AppName "qView++"
 #define AppExe "qview-plus-plus.exe"
 #define RepoRoot "..\.."
+#ifndef AppBinary
+  #define AppBinary RepoRoot + "\rust\target\release\" + AppExe
+#endif
 
 [Setup]
 AppId={{AE792EA7-F49C-4BA7-96A7-14AE9FC113EC}
@@ -38,7 +41,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "{#RepoRoot}\rust\target\release\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#AppBinary}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\assets\qview.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RepoRoot}\NOTICE"; DestDir: "{app}"; Flags: ignoreversion

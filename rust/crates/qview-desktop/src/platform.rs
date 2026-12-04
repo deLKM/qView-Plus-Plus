@@ -1,11 +1,18 @@
 #[cfg(windows)]
 pub fn initialize(diagnostic: bool) {
-    use windows_sys::Win32::{System::Console, UI::Shell};
-    let id: Vec<u16> = "LilLock.qViewPlusPlus\0".encode_utf16().collect();
-    // Both calls consume valid process-local arguments and retain no borrowed pointers.
-    unsafe {
-        Shell::SetCurrentProcessExplicitAppUserModelID(id.as_ptr());
-        if diagnostic {
+    use windows_sys::Win32::System::Console;
+    // Development windows retain their process identity instead of grouping with
+    // the installed application, so inspectors can distinguish the two builds.
+    #[cfg(not(debug_assertions))]
+    {
+        let id: Vec<u16> = "LilLock.qViewPlusPlus\0".encode_utf16().collect();
+        // The API consumes the NUL-terminated ID synchronously.
+        unsafe {
+            windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(id.as_ptr());
+        }
+    }
+    if diagnostic {
+        unsafe {
             Console::AttachConsole(Console::ATTACH_PARENT_PROCESS);
         }
     }

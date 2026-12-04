@@ -1,0 +1,62 @@
+[
+  {
+    "program": "qt-installed",
+    "run": 0,
+    "process_to_input_idle_ms": 1246.009900001809,
+    "wait_result": 0
+  },
+  {
+    "program": "rust-installed",
+    "run": 0,
+    "process_to_input_idle_ms": 218.42219994869083,
+    "wait_result": 0
+  },
+  {
+    "program": "qt-installed",
+    "run": 1,
+    "process_to_input_idle_ms": 149.97440000297502,
+    "wait_result": 0
+  },
+  {
+    "program": "rust-installed",
+    "run": 1,
+    "process_to_input_idle_ms": 218.0122000281699,
+    "wait_result": 0
+  },
+  {
+    "program": "qt-installed",
+    "run": 2,
+    "process_to_input_idle_ms": 132.80229998053983,
+    "wait_result": 0
+  },
+  {
+    "program": "rust-installed",
+    "run": 2,
+    "process_to_input_idle_ms": 214.5499000325799,
+    "wait_result": 0
+  },
+  {
+    "program": "qt-installed",
+    "run": 3,
+    "process_to_input_idle_ms": 139.9061999982223,
+    "wait_result": 0
+  },
+  {
+    "program": "rust-installed",
+    "run": 3,
+    "process_to_input_idle_ms": 223.42550003668293,
+    "wait_result": 0
+  },
+  {
+    "program": "qt-installed",
+    "run": 4,
+    "process_to_input_idle_ms": 141.23639999888837,
+    "wait_result": 0
+  },
+  {
+    "program": "rust-installed",
+    "run": 4,
+    "process_to_input_idle_ms": 211.32060000672936,
+    "wait_result": 0
+  }
+]
