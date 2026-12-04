@@ -2,7 +2,7 @@
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/Lil-Lock/qView-Plus-Plus/releases) 下载 `qView-Plus-Plus-0.2.0-windows-x64-setup.exe` 并运行。安装程序按当前用户安装，无需管理员权限。
+从 [GitHub Releases](https://github.com/deLKM/qView-Plus-Plus/releases) 下载 `qView-Plus-Plus-0.2.0-windows-x64-setup.exe` 并运行。安装程序按当前用户安装，无需管理员权限。
 
 默认位置为 `%LOCALAPPDATA%\Programs\qViewPlusPlus`。安装后可从开始菜单打开 qView++，也可以在“设置 → 应用 → 已安装的应用”中查找和卸载。升级时运行新版安装包即可。
 

@@ -6,7 +6,7 @@
 
 ## Windows 安装
 
-从 [Releases](https://github.com/Lil-Lock/qView-Plus-Plus/releases) 下载 Windows x64 安装包。安装后从开始菜单打开 **qView++**，不会弹出终端窗口。
+从 [Releases](https://github.com/deLKM/qView-Plus-Plus/releases) 下载 Windows x64 安装包。安装后从开始菜单打开 **qView++**，不会弹出终端窗口。
 
 安装程序按当前用户安装，无需管理员权限，提供默认应用候选项和卸载入口。在程序 **Settings → Set default image app...** 中打开 Windows 设置，选择图片关联。
 
