@@ -1,8 +1,12 @@
 use image::{DynamicImage, ImageDecoder, ImageReader, Limits};
 use std::{fs, path::Path, sync::Arc};
 
-pub const MAX_PIXELS: u64 = 32_000_000;
+// Allow modern high-resolution camera images while bounding full-resolution
+// RGBA storage to 512 MB. Larger images need a tiled/reduced-resolution path.
+pub const MAX_PIXELS: u64 = 128_000_000;
 pub const MAX_FILE_BYTES: u64 = 256 * 1024 * 1024;
+const MAX_DECODE_BYTES: u64 = 512 * 1024 * 1024;
+const _: () = assert!(MAX_PIXELS * 4 <= MAX_DECODE_BYTES);
 
 #[derive(Debug)]
 pub struct DecodedImage {
@@ -18,12 +22,12 @@ pub fn validate_dimensions(width: u32, height: u32, max_side: u32) -> Result<(),
     }
     if width > max_side || height > max_side {
         return Err(format!(
-            "Image {width} x {height} exceeds the current GPU texture limit ({max_side}). Tiled rendering is planned."
+            "Image {width} x {height} exceeds the current renderer's maximum side length ({max_side} pixels)."
         ));
     }
     if u64::from(width) * u64::from(height) > MAX_PIXELS {
         return Err(format!(
-            "Image exceeds the first-version limit of {MAX_PIXELS} pixels"
+            "Image {width} x {height} exceeds the full-resolution viewing limit of {MAX_PIXELS} pixels."
         ));
     }
     Ok(())
@@ -41,7 +45,7 @@ pub fn decode(path: &Path, max_side: u32) -> Result<Arc<DecodedImage>, String> {
     let mut limits = Limits::default();
     limits.max_image_width = Some(max_side);
     limits.max_image_height = Some(max_side);
-    limits.max_alloc = Some(384 * 1024 * 1024);
+    limits.max_alloc = Some(MAX_DECODE_BYTES);
     reader.limits(limits);
     let mut decoder = reader
         .into_decoder()
@@ -110,7 +114,17 @@ mod tests {
         assert!(decode(&path, 4096).is_err());
         assert!(validate_dimensions(0, 1, 4096).is_err());
         assert!(validate_dimensions(4097, 2, 4096).is_err());
-        assert!(validate_dimensions(8000, 8000, 16384).is_err());
+        assert!(validate_dimensions(8000, 8000, 16384).is_ok());
         assert!(validate_dimensions(8000, 4000, 16384).is_ok());
+    }
+
+    #[test]
+    fn high_resolution_camera_images_fit_within_bounded_limits() {
+        // DJI sample reported by the user: just over the former 32 MP limit.
+        assert!(validate_dimensions(7680, 4320, 32768).is_ok());
+        assert!(validate_dimensions(11648, 8736, 32768).is_ok());
+        assert!(validate_dimensions(16000, 8000, 32768).is_ok());
+        assert!(validate_dimensions(16001, 8000, 32768).is_err());
+        assert!(validate_dimensions(32769, 1, 32768).is_err());
     }
 }

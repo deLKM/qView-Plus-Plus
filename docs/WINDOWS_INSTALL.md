@@ -2,7 +2,7 @@
 
 ## 安装
 
-运行本地 `artifacts/qView-Plus-Plus-0.3.0-windows-x64-setup.exe` 可安装本次原生绘制优化版。在线版本见 [GitHub Releases](https://github.com/deLKM/qView-Plus-Plus/releases)，请核对版本标签。安装程序按当前用户安装，无需管理员权限。
+运行本地 `artifacts/qView-Plus-Plus-0.3.2-windows-x64-setup.exe` 可安装本次更新。在线版本见 [GitHub Releases](https://github.com/deLKM/qView-Plus-Plus/releases)，请核对版本标签。安装程序按当前用户安装，无需管理员权限。
 
 默认位置为 `%LOCALAPPDATA%\Programs\qViewPlusPlus`。安装后可从开始菜单打开 qView++，也可以在“设置 → 应用 → 已安装的应用”中查找和卸载。升级时运行新版安装包即可。
 

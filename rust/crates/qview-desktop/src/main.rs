@@ -7,6 +7,8 @@ mod bitmap;
 #[cfg(windows)]
 mod native;
 mod platform;
+#[cfg(windows)]
+mod surface;
 
 use std::{env, path::PathBuf, process::ExitCode};
 

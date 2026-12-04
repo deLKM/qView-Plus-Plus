@@ -2278,7 +2278,7 @@ dependencies = [
 
 [[package]]
 name = "qview-core"
-version = "0.3.0"
+version = "0.3.2"
 dependencies = [
  "image",
  "tempfile",
@@ -2286,7 +2286,7 @@ dependencies = [
 
 [[package]]
 name = "qview-desktop"
-version = "0.3.0"
+version = "0.3.2"
 dependencies = [
  "eframe",
  "image",

@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "0.3.0"
+#define AppVersion "0.3.2"
 #endif
 #define AppName "qView++"
 #define AppExe "qview-plus-plus.exe"

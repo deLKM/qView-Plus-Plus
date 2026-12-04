@@ -1,6 +1,7 @@
 //! Windows raster presenter: no OpenGL context or UI font atlas on the startup path.
 //! The UI thread owns all HWND/GDI handles. Worker callbacks only post a message.
 use crate::bitmap::Bitmap;
+use crate::surface::BackBuffer;
 use qview_core::{
     album::{Album, EXTENSIONS},
     decode::DecodedImage,
@@ -46,6 +47,7 @@ const ROTATE_LEFT: usize = 125;
 const MIRROR: usize = 126;
 const FLIP: usize = 127;
 const FULLSCREEN: usize = 128;
+const PIN: usize = 129;
 const LOOP: usize = 130;
 const SMOOTH: usize = 131;
 const DEFAULT_APP: usize = 132;
@@ -105,6 +107,8 @@ struct App {
     album: Option<Album>,
     image: Option<Arc<DecodedImage>>,
     bitmap: Option<Bitmap>,
+    back_buffer: BackBuffer,
+    pinned: bool,
     path: Option<PathBuf>,
     loading: bool,
     transform: Transform,
@@ -142,6 +146,8 @@ impl App {
             album: None,
             image: None,
             bitmap: None,
+            back_buffer: BackBuffer::default(),
+            pinned: false,
             path: None,
             loading: false,
             transform: Transform::default(),
@@ -241,6 +247,9 @@ impl App {
         if self.loading {
             title.push_str(" — Loading...");
         }
+        if self.pinned {
+            title.push_str(" — 置顶");
+        }
         unsafe {
             SetWindowTextW(self.hwnd, wide(&title).as_ptr());
         }
@@ -270,6 +279,7 @@ impl App {
 
     fn command(&mut self, command: usize) {
         match command {
+            PIN => self.toggle_pin(),
             RELOAD => {
                 if let Some(path) = self.path.clone() {
                     self.open(path, true);
@@ -363,6 +373,57 @@ impl App {
         self.invalidate();
     }
 
+    fn toggle_pin(&mut self) {
+        let requested = !self.pinned;
+        unsafe {
+            if SetWindowPos(
+                self.hwnd,
+                if requested {
+                    HWND_TOPMOST
+                } else {
+                    HWND_NOTOPMOST
+                },
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+            ) == 0
+            {
+                self.error = Some(format!(
+                    "Cannot change window pin state: {}",
+                    std::io::Error::last_os_error()
+                ));
+                PostMessageW(self.hwnd, ERROR, 0, 0);
+                return;
+            }
+            self.pinned = requested;
+            ModifyMenuW(
+                self.menu,
+                PIN as u32,
+                MF_BYCOMMAND | MF_STRING | MF_RIGHTJUSTIFY,
+                PIN,
+                wide(if self.pinned {
+                    "📌 取消置顶"
+                } else {
+                    "📌 置顶"
+                })
+                .as_ptr(),
+            );
+            CheckMenuItem(
+                self.menu,
+                PIN as u32,
+                MF_BYCOMMAND
+                    | if self.pinned {
+                        MF_CHECKED
+                    } else {
+                        MF_UNCHECKED
+                    },
+            );
+            DrawMenuBar(self.hwnd);
+        }
+    }
+
     fn toggle_fullscreen(&mut self) {
         unsafe {
             if let Some(placement) = self.fullscreen.take() {
@@ -398,7 +459,7 @@ impl App {
                 let r = monitor.rcMonitor;
                 SetWindowPos(
                     self.hwnd,
-                    HWND_TOP,
+                    if self.pinned { HWND_TOPMOST } else { HWND_TOP },
                     r.left,
                     r.top,
                     r.right - r.left,
@@ -444,10 +505,18 @@ impl App {
         self.poll();
         unsafe {
             let mut paint: PAINTSTRUCT = zeroed();
-            let dc = BeginPaint(self.hwnd, &mut paint);
+            let window_dc = BeginPaint(self.hwnd, &mut paint);
             let rect = self.client();
+            if rect.right <= 0 || rect.bottom <= 0 {
+                EndPaint(self.hwnd, &paint);
+                return;
+            }
+            let buffered = self.back_buffer.ensure(window_dc, rect.right, rect.bottom);
+            let dc = buffered.unwrap_or(window_dc);
             let brush = CreateSolidBrush(25 | (25 << 8) | (27 << 16));
-            FillRect(dc, &paint.rcPaint, brush);
+            // Background and image are composed off-screen. The window never
+            // receives the intermediate cleared-black frame while dragging.
+            FillRect(dc, &rect, brush);
             DeleteObject(brush);
             if let Some(bitmap) = &self.bitmap {
                 if self.fit {
@@ -509,6 +578,20 @@ impl App {
                     -1,
                     &mut text_rect,
                     DT_CENTER | DT_VCENTER | DT_SINGLELINE,
+                );
+            }
+            if buffered.is_some() {
+                let area = paint.rcPaint;
+                BitBlt(
+                    window_dc,
+                    area.left,
+                    area.top,
+                    area.right - area.left,
+                    area.bottom - area.top,
+                    dc,
+                    area.left,
+                    area.top,
+                    SRCCOPY,
                 );
             }
             EndPaint(self.hwnd, &paint);
@@ -629,6 +712,12 @@ fn build_menu() -> (HMENU, HMENU) {
         AppendMenuW(root, MF_POPUP, view as usize, wide("View").as_ptr());
         AppendMenuW(root, MF_POPUP, settings as usize, wide("Settings").as_ptr());
         menu_item(root, HELP, "Help");
+        AppendMenuW(
+            root,
+            MF_STRING | MF_RIGHTJUSTIFY,
+            PIN,
+            wide("📌 置顶").as_ptr(),
+        );
         (root, recents)
     }
 }
@@ -645,6 +734,7 @@ fn keyboard(key: usize, fullscreen: bool) -> Option<usize> {
         VK_F11 => FULLSCREEN,
         VK_ESCAPE if fullscreen => FULLSCREEN,
         0x4f if control => OPEN,
+        0x54 if control => PIN,
         0x46 => FIT,
         0x31 => ACTUAL,
         0x52 => {
@@ -743,7 +833,7 @@ unsafe extern "system" fn window_proc(
             return 0;
         }
         if message == WM_COMMAND && wparam & 0xffff == HELP {
-            MessageBoxW(hwnd,wide("qView++ native Windows viewer\n\nCtrl+O: Open\nLeft/Right/Home/End: Browse\nWheel/+/-: Zoom; drag: Pan\nF/Double click: Fit; 1: Actual size\nR/Shift+R: Rotate; H/V: Mirror/Flip\nF11/Escape: Fullscreen\nF5: Reload\n\nPNG, JPEG, BMP, ICO, GIF/WebP first frame, TIFF first page.\nGPL-3.0; based on qView.").as_ptr(),wide("qView++ Help").as_ptr(),MB_OK);
+            MessageBoxW(hwnd,wide("qView++ native Windows viewer\n\nCtrl+O: Open\nLeft/Right/Home/End: Browse\nWheel/+/-: Zoom; drag: Pan\nF/Double click: Fit; 1: Actual size\nR/Shift+R: Rotate; H/V: Mirror/Flip\nF11/Escape: Fullscreen\nCtrl+T: Always on top\nF5: Reload\n\nPNG, JPEG, BMP, ICO, GIF/WebP first frame, TIFF first page.\nGPL-3.0; based on qView.").as_ptr(),wide("qView++ Help").as_ptr(),MB_OK);
             return 0;
         }
         if message == WM_COMMAND && wparam & 0xffff == DEFAULT_APP {
